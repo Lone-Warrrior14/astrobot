@@ -103,6 +103,28 @@ Astra reacts to every stage of the AI pipeline with customized frame-by-frame an
 
 ---
 
+## 🛠️ Complete Autonomous Tools Ecosystem
+
+Astra Talk features a comprehensive, multi-tiered autonomous tool execution engine managed by [`ToolRegistry`](backend/app/tools/registry.py). The assistant dynamically invokes these tools or accepts user command prefixes:
+
+| Tool Name | Key / Identifier | Purpose & Execution Flow |
+| :--- | :--- | :--- |
+| **Live Web Research** | `searxng_search` / `web_search` | Multi-tier private web research pipeline: 1st tier queries **OpenSERP** (port 7000) for headless Google SERP cards; 2nd tier fails over to **SearXNG** (port 8888); 3rd tier fails over to direct **DuckDuckGo**. Includes clickbait filtering, Google redirect unwrapping, and automatic recency grounding. |
+| **Image Web Search** | `searxng_image_search` | Queries local SearXNG (`categories: images`) to retrieve relevant real-world images and renders them inline using Markdown image syntax. |
+| **URL Content Extractor** | `extract_url_content` | Reads any web page or documentation URL using a 3-layer anti-bot evasion stack: MediaWiki API parsing, `curl_cffi` (Chrome impersonation for Cloudflare 403 bypass), and Trafilatura / BeautifulSoup clean Markdown extraction. |
+| **YouTube Transcriber** | YouTube Video Pipeline | Automatically detects YouTube links (`youtube.com/watch` or `youtu.be`), downloads spoken captions via `youtube_transcript_api`, falls back to local `yt-dlp` audio extraction, and grounds the conversation on the transcript. |
+| **SDXL Image Generator** | `generate_sdxl_image` | Synthesizes photorealistic images locally using **Stable Diffusion XL** or **Realistic Vision v6** (`/home/lone-warrior/sd` & `/home/lone-warrior/sdxl`). Features automated VRAM handoff with Ollama to ensure zero CUDA OOM on 4GB GPUs. |
+| **Python Code Interpreter**| `python_interpreter` | Executes isolated, sandboxed Python scripts for calculations, data analysis, and string manipulation with dangerous system call protection. |
+| **Mathematical Calculator**| `calculator` | Evaluates arithmetic and math expressions safely using Python's `math` library. |
+| **System Diagnostics** | `system_info` | Inspects real-time host hardware telemetry (NVIDIA GPU VRAM utilization, RAM allocation, CPU load, and OS status). |
+| **Time & Date Anchor** | `get_current_time` | Retrieves local date, timestamp, and day of week to prevent temporal hallucinations. |
+| **Semantic Memory Engine** | Dual-Vector Store | Long-term memory storage backed by PostgreSQL and Qdrant ONNX embeddings (`remember <fact>`, `list remember`, `forget <id>`). |
+| **Document RAG Pipeline** | Isolated RAG Engine | Ingests PDF, DOCX, TXT, CSV, and XLSX documents with BAAI/bge cross-encoder re-ranking and strict per-conversation collection isolation. |
+| **Web Speech API Dictation**| Voice Input Engine | In-browser zero-latency microphone dictation using Web Speech API with pulse animations and mute toggles. |
+| **Astra Voice (Speech Back)**| Spoken TTS Engine | High-fidelity Web Speech API speech synthesis tuned to Astra's upbeat cadence (`pitch: 1.35`, `rate: 0.90`) with smart emoji sanitization. |
+
+---
+
 ## 📐 Architecture & Flow Diagrams
 Full UML and sequence diagrams for the application can be explored directly in:
 👉 **[frontend/FLOW_AND_UML.md](frontend/FLOW_AND_UML.md)**
@@ -168,8 +190,10 @@ Open your browser at:
 | `list remember` | View all stored memories with unique IDs |
 | `forget <keyword or ID>` | Remove a specific memory |
 | `forget all` | Wipe all memories from vector and relational storage |
-| `research <topic>` | Query local SearXNG private search engine for live web data |
+| `research <topic>` | Query OpenSERP & SearXNG multi-tier search for live web facts |
 | `research images of <topic>` | Fetch and render web images directly in chat |
+| `<url>` (e.g. `https://...`) | Scrape and analyze full web page content bypassing bot protection |
+| `<youtube link>` | Auto-transcribe video spoken dialogue and ground discussion |
 | `create a image of <prompt>` | Synthesize photorealistic images using local Stable Diffusion |
 | Tap head / Rub head | Boop Astra or give head rubs for real cat purr reactions |
 

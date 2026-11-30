@@ -27,10 +27,15 @@ fi
 
 # 2. Qdrant vector database (Port 6333)
 if [ ! "$(docker ps -q -f name=vibrant_greider)" ] && [ ! "$(docker ps -q -f ancestor=qdrant/qdrant)" ]; then
-    echo "Starting Qdrant vector database on port 6333..."
-    docker run -d --name local-qdrant -p 6333:6333 -p 6334:6334 \
-      -v /home/lone-warrior/chat/storage/qdrant_storage:/qdrant/storage:z \
-      qdrant/qdrant
+    if [ "$(docker ps -aq -f name=local-qdrant)" ]; then
+        echo "Starting existing Qdrant container..."
+        docker start local-qdrant
+    else
+        echo "Starting Qdrant vector database on port 6333..."
+        docker run -d --name local-qdrant -p 6333:6333 -p 6334:6334 \
+          -v /home/lone-warrior/chat/storage/qdrant_storage:/qdrant/storage:z \
+          qdrant/qdrant
+    fi
 fi
 
 # 3. Search Services: OpenSERP (Port 7000) & SearXNG (Port 8888)
